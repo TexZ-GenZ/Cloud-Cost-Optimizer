@@ -53,7 +53,8 @@ def extract_project_profile(description: str) -> dict[str, Any]:
         raise ValueError("Please provide a monthly project budget.")
 
     if (
-        not isinstance(result["budget_inr_per_month"], (int, float))
+        isinstance(result["budget_inr_per_month"], bool)
+        or not isinstance(result["budget_inr_per_month"], (int, float))
         or result["budget_inr_per_month"] <= 0
     ):
         raise ValueError("Monthly budget must be a positive number.")
@@ -78,5 +79,3 @@ def extract_project_profile(description: str) -> dict[str, Any]:
         raise ValueError("Invalid non_functional_requirements.")
 
     return result
-
-

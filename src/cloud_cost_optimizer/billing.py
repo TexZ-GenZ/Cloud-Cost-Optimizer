@@ -2,8 +2,9 @@
 
 from typing import Any
 import json
-
+from datetime import datetime
 from cloud_cost_optimizer.llm_client import generate_json
+
 
 def generate_mock_billing(project_profile: dict[str, Any]) -> list[dict[str, Any]]:
     """Generate budget-aware synthetic billing records for a project profile."""
@@ -29,13 +30,11 @@ def generate_mock_billing(project_profile: dict[str, Any]) -> list[dict[str, Any
 
         Instructions:
         - Generate between 12 and 20 records.
-        - Cover all five service categories: compute, database, storage,
-          networking, and monitoring.
-        - Use the project tech stack to determine appropriate cloud services.
-        - Keep the total monthly costs relative to the budget, which may be under or over.
-        - Generate realistic usage quantities and costs in INR.
-        - Use different months and services where appropriate.
-        - Return valid JSON only.
+        - All records must belong to the same billing month.
+        - Cover compute, database, storage, networking, and monitoring.
+        - Use the project's tech stack to determine appropriate cloud services.
+        - Generate realistic cloud usage and costs for the project's scale.
+        - The total billing should generally be close to the monthly budget.
     """
 
     result = generate_json(prompt)
@@ -50,12 +49,38 @@ def generate_mock_billing(project_profile: dict[str, Any]) -> list[dict[str, Any
         "unit",
         "cost_inr",
         "region",
-        "description"
+        "description",
     }
 
     for record in result:
         if not isinstance(record, dict) or not required_fields.issubset(record):
             raise ValueError("Invalid billing record: Missing required fields.")
+
+        for field in ["month", "service", "unit", "region", "description"]:
+            if not isinstance(record[field], str) or not record[field].strip():
+                raise ValueError(f"Invalid billing field: {field}")
+
+        for field in ["usage_quantity", "cost_inr"]:
+            value = record[field]
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or value < 0
+            ):
+                raise ValueError(
+                    f"Invalid billing field: {field} must be a non-negative number."
+                )
+
+    # Ensure all records belong to the same billing month
+    months = {record["month"] for record in result}
+
+    if len(months) != 1:
+        raise ValueError("All billing records must belong to the same month.")
+
+    try:
+        datetime.strptime(record["month"], "%Y-%m")
+    except ValueError:
+        raise ValueError("Invalid month format. Expected YYYY-MM.")
 
     categories = ["compute", "database", "storage", "networking", "monitoring"]
 
