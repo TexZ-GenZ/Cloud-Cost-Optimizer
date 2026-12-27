@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from dataclasses import dataclass
 
-DEFAULT_HF_MODEL = "meta-llama/Meta-Llama-3-8B-Instruct"
+DEFAULT_HF_MODEL = "meta-llama/Llama-3.1-8B-Instruct"
 
 @dataclass(frozen=True)
 class Settings:
@@ -11,7 +11,6 @@ class Settings:
 
     hf_token: str
     hf_model: str
-
 
 def load_settings() -> Settings:
     """Load and validate application settings."""
