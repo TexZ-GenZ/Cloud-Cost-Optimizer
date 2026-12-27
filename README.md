@@ -51,4 +51,4 @@ Pydantic models before the pipeline uses or saves them.
 
 ## Tools Used
 
-- GitHub Copilot (AI-assisted project scaffolding)
+- GitHub Copilot
