@@ -3,7 +3,7 @@
 from typing import Any
 
 from cloud_cost_optimizer.llm_client import generate_json
-from cloud_cost_optimizer.models import ProjectProfile, validate_model
+from cloud_cost_optimizer.models import ProjectProfile
 
 
 def extract_project_profile(description: str) -> dict[str, Any]:
@@ -51,9 +51,5 @@ def extract_project_profile(description: str) -> dict[str, Any]:
     if isinstance(result, dict) and result.get("budget_inr_per_month") is None:
         raise ValueError("Please provide a monthly project budget.")
 
-    profile = validate_model(
-        ProjectProfile,
-        result,
-        context="Invalid project profile returned by LLM",
-    )
+    profile = ProjectProfile.model_validate(result)
     return profile.model_dump()

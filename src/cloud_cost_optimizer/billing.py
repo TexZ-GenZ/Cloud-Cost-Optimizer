@@ -4,21 +4,13 @@ import json
 from typing import Any
 
 from cloud_cost_optimizer.llm_client import generate_json
-from cloud_cost_optimizer.models import (
-    BillingRecordBatch,
-    ProjectProfile,
-    validate_model,
-)
+from cloud_cost_optimizer.models import BillingRecord, ProjectProfile
 
 
 def generate_mock_billing(project_profile: dict[str, Any]) -> list[dict[str, Any]]:
     """Generate budget-aware synthetic billing records for a project profile."""
 
-    profile = validate_model(
-        ProjectProfile,
-        project_profile,
-        context="Invalid project profile supplied for billing generation",
-    )
+    profile = ProjectProfile.model_validate(project_profile)
 
     prompt = f"""
         Generate synthetic cloud billing records for the following project.
@@ -50,9 +42,19 @@ def generate_mock_billing(project_profile: dict[str, Any]) -> list[dict[str, Any
 
     result = generate_json(prompt)
 
-    billing_batch = validate_model(
-        BillingRecordBatch,
-        result,
-        context="Invalid billing response returned by LLM",
-    )
-    return [record.model_dump() for record in billing_batch.root]
+    if not isinstance(result, list) or not 12 <= len(result) <= 20:
+        raise ValueError("Billing response must contain 12-20 records.")
+
+    records = [BillingRecord.model_validate(record) for record in result]
+
+    months = {record.month for record in records}
+    if len(months) != 1:
+        raise ValueError("All billing records must belong to the same month.")
+
+    categories = ["compute", "database", "storage", "networking", "monitoring"]
+    services = " ".join(record.service.lower() for record in records)
+    for category in categories:
+        if category not in services:
+            raise ValueError(f"Missing billing category: {category}")
+
+    return [record.model_dump() for record in records]

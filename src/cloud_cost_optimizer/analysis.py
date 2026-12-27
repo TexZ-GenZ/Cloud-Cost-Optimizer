@@ -6,10 +6,10 @@ import json
 
 from cloud_cost_optimizer.llm_client import generate_json
 from cloud_cost_optimizer.models import (
-    BillingRecordBatch,
     CostOptimizationReport,
+    Recommendation,
     ProjectProfile,
-    validate_model,
+    BillingRecord,
 )
 
 
@@ -19,17 +19,15 @@ def analyze_costs(
 ) -> dict[str, Any]:
     """Analyze billing and produce a cost optimization report."""
 
-    profile = validate_model(
-        ProjectProfile,
-        project_profile,
-        context="Invalid project profile supplied for cost analysis",
-    )
-    billing_batch = validate_model(
-        BillingRecordBatch,
-        billing_records,
-        context="Invalid billing records supplied for cost analysis",
-    )
-    billing_records = billing_batch.root
+    profile = ProjectProfile.model_validate(project_profile)
+    billing_records = [
+        BillingRecord.model_validate(record) for record in billing_records
+    ]
+    if not billing_records:
+        raise ValueError("Billing records cannot be empty.")
+    if len({record.month for record in billing_records}) != 1:
+        raise ValueError("All billing records must belong to the same month.")
+
     budget = profile.budget_inr_per_month
 
     # 1. Calculate costs deterministically in Python
@@ -95,6 +93,26 @@ def analyze_costs(
         """
 
     recommendations = generate_json(prompt)
+    if not isinstance(recommendations, list) or not 6 <= len(recommendations) <= 10:
+        raise ValueError("LLM must return 6-10 recommendations.")
+
+    recommendations = [
+        Recommendation.model_validate(recommendation)
+        for recommendation in recommendations
+    ]
+
+    for recommendation in recommendations:
+        if any(not step.strip() for step in recommendation.actionable_steps):
+            raise ValueError("Recommendation steps cannot be empty.")
+        if any(not provider.strip() for provider in recommendation.cloud_providers):
+            raise ValueError("Recommendation providers cannot be empty.")
+        if recommendation.service not in costs_by_service:
+            raise ValueError("Recommendation references an unknown service.")
+        if (
+            recommendation.current_cost_inr_per_month
+            != costs_by_service[recommendation.service]
+        ):
+            raise ValueError("Recommendation current cost does not match billing.")
 
     report = {
         "project_name": profile.name,
@@ -104,12 +122,9 @@ def analyze_costs(
         "costs_by_service_inr": costs_by_service,
         "budget_variance_inr": budget_variance,
         "is_over_budget": is_over_budget,
-        "recommendations": recommendations,
+        "recommendations": [
+            recommendation.model_dump() for recommendation in recommendations
+        ],
     }
 
-    validated_report = validate_model(
-        CostOptimizationReport,
-        report,
-        context="Invalid cost optimization report",
-    )
-    return validated_report.model_dump()
+    return CostOptimizationReport.model_validate(report).model_dump()
