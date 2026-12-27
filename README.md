@@ -24,8 +24,21 @@ Set `HF_TOKEN` in `.env`. The model can be changed with `HF_MODEL`.
 uv run cloud-cost-optimizer
 ```
 
-The CLI and analysis pipeline are scaffolds at this stage; their implementation
-will be added incrementally.
+## Workflow
+
+1. Choose **Enter a new project description** and provide a description that
+   includes a monthly INR budget.
+2. Choose **Run complete cost analysis** to generate the project profile,
+   synthetic billing, and optimization report using the configured LLM.
+3. Choose **View recommendations** to display recommendations from the latest
+   report.
+4. Choose **Export report** and enter a destination path, or press Enter to
+   export to `cost_optimization_report.json` in the current directory.
+5. Choose **Exit** to close the CLI.
+
+Generated artifacts are saved under `outputs/`; the input description is saved
+to `data/project_description.txt`. LLM inference may incur charges depending on
+your Hugging Face account and provider.
 
 ## Project layout
 
