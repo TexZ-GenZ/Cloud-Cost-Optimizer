@@ -40,6 +40,9 @@ Generated artifacts are saved under `outputs/`; the input description is saved
 to `data/project_description.txt`. LLM inference may incur charges depending on
 your Hugging Face account and provider.
 
+LLM-generated profiles, billing records, and reports are validated with
+Pydantic models before the pipeline uses or saves them.
+
 ## Project layout
 
 - `src/cloud_cost_optimizer/` — CLI, configuration, LLM client, pipeline modules

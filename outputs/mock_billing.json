@@ -11,16 +11,16 @@
     {
         "month": "2026-01",
         "service": "Database - AWS RDS PostgreSQL",
-        "usage_quantity": 500,
+        "usage_quantity": 50,
         "unit": "hours",
-        "cost_inr": 2000,
+        "cost_inr": 2500,
         "region": "ap-south-1",
         "description": "Database instance usage"
     },
     {
         "month": "2026-01",
         "service": "Storage - AWS S3",
-        "usage_quantity": 100000,
+        "usage_quantity": 1000,
         "unit": "GB-month",
         "cost_inr": 15000,
         "region": "ap-south-1",
@@ -31,42 +31,42 @@
         "service": "Networking - AWS VPC",
         "usage_quantity": 100,
         "unit": "hours",
-        "cost_inr": 1000,
+        "cost_inr": 2000,
         "region": "ap-south-1",
         "description": "VPC usage"
     },
     {
         "month": "2026-01",
         "service": "Monitoring - AWS CloudWatch",
-        "usage_quantity": 500,
+        "usage_quantity": 50,
         "unit": "hours",
-        "cost_inr": 2000,
+        "cost_inr": 1000,
         "region": "ap-south-1",
         "description": "Monitoring usage"
     },
     {
         "month": "2026-01",
         "service": "Analytics - AWS Redshift",
-        "usage_quantity": 100,
+        "usage_quantity": 20,
         "unit": "hours",
-        "cost_inr": 5000,
+        "cost_inr": 1000,
         "region": "ap-south-1",
-        "description": "Data warehousing usage"
+        "description": "Analytics instance usage"
     },
     {
         "month": "2026-01",
         "service": "Compute - AWS Lambda",
-        "usage_quantity": 1000,
+        "usage_quantity": 500,
         "unit": "invocations",
-        "cost_inr": 10000,
+        "cost_inr": 2000,
         "region": "ap-south-1",
         "description": "Serverless compute usage"
     },
     {
         "month": "2026-01",
         "service": "Database - AWS DynamoDB",
-        "usage_quantity": 1000,
-        "unit": "hours",
+        "usage_quantity": 100,
+        "unit": "GB-month",
         "cost_inr": 5000,
         "region": "ap-south-1",
         "description": "NoSQL database usage"
@@ -74,54 +74,54 @@
     {
         "month": "2026-01",
         "service": "Storage - AWS EBS",
-        "usage_quantity": 100,
+        "usage_quantity": 50,
         "unit": "GB-month",
-        "cost_inr": 2000,
+        "cost_inr": 2500,
         "region": "ap-south-1",
         "description": "Block storage usage"
     },
     {
         "month": "2026-01",
         "service": "Networking - AWS Route 53",
-        "usage_quantity": 100,
+        "usage_quantity": 20,
         "unit": "hours",
-        "cost_inr": 1000,
+        "cost_inr": 500,
         "region": "ap-south-1",
         "description": "DNS usage"
     },
     {
         "month": "2026-01",
-        "service": "Monitoring - AWS X-Ray",
-        "usage_quantity": 500,
+        "service": "Monitoring - AWS CloudTrail",
+        "usage_quantity": 10,
         "unit": "hours",
-        "cost_inr": 2000,
+        "cost_inr": 200,
         "region": "ap-south-1",
-        "description": "Application monitoring usage"
+        "description": "CloudTrail usage"
     },
     {
         "month": "2026-01",
         "service": "Analytics - AWS QuickSight",
-        "usage_quantity": 100,
+        "usage_quantity": 5,
         "unit": "hours",
-        "cost_inr": 5000,
+        "cost_inr": 500,
         "region": "ap-south-1",
         "description": "Business intelligence usage"
     },
     {
         "month": "2026-01",
         "service": "Compute - AWS EC2 Spot",
-        "usage_quantity": 100,
+        "usage_quantity": 200,
         "unit": "hours",
-        "cost_inr": 2000,
+        "cost_inr": 4000,
         "region": "ap-south-1",
         "description": "Spot instance usage"
     },
     {
         "month": "2026-01",
         "service": "Database - AWS DocumentDB",
-        "usage_quantity": 100,
-        "unit": "hours",
-        "cost_inr": 2000,
+        "usage_quantity": 50,
+        "unit": "GB-month",
+        "cost_inr": 2500,
         "region": "ap-south-1",
         "description": "Document database usage"
     },
@@ -130,35 +130,26 @@
         "service": "Storage - AWS Glacier",
         "usage_quantity": 100,
         "unit": "GB-month",
-        "cost_inr": 1000,
+        "cost_inr": 5000,
         "region": "ap-south-1",
         "description": "Archival storage usage"
     },
     {
         "month": "2026-01",
         "service": "Networking - AWS Direct Connect",
-        "usage_quantity": 100,
+        "usage_quantity": 10,
         "unit": "hours",
-        "cost_inr": 2000,
+        "cost_inr": 1000,
         "region": "ap-south-1",
-        "description": "Direct connect usage"
+        "description": "Direct Connect usage"
     },
     {
         "month": "2026-01",
-        "service": "Monitoring - AWS CloudWatch Logs",
-        "usage_quantity": 500,
+        "service": "Monitoring - AWS X-Ray",
+        "usage_quantity": 5,
         "unit": "hours",
-        "cost_inr": 2000,
+        "cost_inr": 500,
         "region": "ap-south-1",
-        "description": "Logging usage"
-    },
-    {
-        "month": "2026-01",
-        "service": "Analytics - AWS Lake Formation",
-        "usage_quantity": 100,
-        "unit": "hours",
-        "cost_inr": 5000,
-        "region": "ap-south-1",
-        "description": "Data warehousing usage"
+        "description": "Application performance monitoring"
     }
 ]

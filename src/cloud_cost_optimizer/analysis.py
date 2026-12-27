@@ -5,6 +5,13 @@ from typing import Any
 import json
 
 from cloud_cost_optimizer.llm_client import generate_json
+from cloud_cost_optimizer.models import (
+    BillingRecordBatch,
+    CostOptimizationReport,
+    ProjectProfile,
+    validate_model,
+)
+
 
 def analyze_costs(
     project_profile: dict[str, Any],
@@ -12,26 +19,30 @@ def analyze_costs(
 ) -> dict[str, Any]:
     """Analyze billing and produce a cost optimization report."""
 
-    if not billing_records:
-        raise ValueError("Billing records cannot be empty.")
-
-    budget = project_profile.get("budget_inr_per_month")
-
-    if isinstance(budget, bool) or not isinstance(budget, (int, float)) or budget <= 0:
-        raise ValueError("Invalid monthly project budget.")
+    profile = validate_model(
+        ProjectProfile,
+        project_profile,
+        context="Invalid project profile supplied for cost analysis",
+    )
+    billing_batch = validate_model(
+        BillingRecordBatch,
+        billing_records,
+        context="Invalid billing records supplied for cost analysis",
+    )
+    billing_records = billing_batch.root
+    budget = profile.budget_inr_per_month
 
     # 1. Calculate costs deterministically in Python
-
-    total_cost = sum(record["cost_inr"] for record in billing_records)
 
     costs_by_service = {}
 
     for record in billing_records:
-        service = record["service"]
+        service = record.service
         costs_by_service[service] = (
-            costs_by_service.get(service, 0) + record["cost_inr"]
+            costs_by_service.get(service, 0) + record.cost_inr
         )
 
+    total_cost = sum(costs_by_service.values())
     budget_variance = total_cost - budget
     is_over_budget = budget_variance > 0
 
@@ -45,12 +56,11 @@ def analyze_costs(
         "is_over_budget": is_over_budget,
     }
 
-    
     prompt = f"""
         Analyze the following project and its cloud billing.
 
         Project profile:
-        {json.dumps(project_profile, indent=4)}
+        {json.dumps(profile.model_dump(), indent=4)}
 
         Calculated billing summary:
         {json.dumps(cost_summary, indent=4)}
@@ -84,65 +94,11 @@ def analyze_costs(
         - Return valid JSON only.
         """
 
-
     recommendations = generate_json(prompt)
 
-    # 3. Validate recommendations
-
-    if not isinstance(recommendations, list) or not 6 <= len(recommendations) <= 10:
-        raise ValueError("LLM must return 6-10 recommendations.")
-
-    required_fields = {
-        "title",
-        "service",
-        "current_cost_inr_per_month",
-        "problem",
-        "actionable_steps",
-        "potential_savings_inr_per_month",
-        "effort",
-        "risk_level",
-        "cloud_providers",
-    }
-
-    for recommendation in recommendations:
-        if not isinstance(recommendation, dict) or not required_fields.issubset(recommendation):
-            raise ValueError("Invalid recommendation: Missing required fields.")
-
-        for field in ["title", "service", "problem", "effort", "risk_level"]:
-            if not isinstance(recommendation[field], str) or not recommendation[field].strip():
-                raise ValueError(f"Invalid recommendation field: {field}")
-
-        # Ensure the recommended service exists in the billing records
-        if recommendation["service"] not in costs_by_service:
-            raise ValueError("Recommendation references an unknown service.")
-
-        # Validate list fields
-        for field in ["actionable_steps", "cloud_providers"]:
-            if not isinstance(recommendation[field], list) or not all(
-                isinstance(item, str) and item.strip()
-                for item in recommendation[field]
-            ):
-                raise ValueError(f"Invalid recommendation field: {field}")
-
-        # Validate numeric fields
-        for field in [
-            "current_cost_inr_per_month",
-            "potential_savings_inr_per_month",
-        ]:
-            value = recommendation[field]
-
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
-                raise ValueError(f"Invalid recommendation field: {field}")
-
-        # Ensure current cost matches Python's calculated value
-        if recommendation["current_cost_inr_per_month"] != costs_by_service[recommendation["service"]]:
-            raise ValueError("Recommendation current cost does not match billing.")
-
-    # 4. Assemble report
-
     report = {
-        "project_name": project_profile["name"],
-        "month": billing_records[0]["month"],
+        "project_name": profile.name,
+        "month": billing_records[0].month,
         "monthly_budget_inr": budget,
         "total_monthly_cost_inr": total_cost,
         "costs_by_service_inr": costs_by_service,
@@ -151,4 +107,9 @@ def analyze_costs(
         "recommendations": recommendations,
     }
 
-    return report
+    validated_report = validate_model(
+        CostOptimizationReport,
+        report,
+        context="Invalid cost optimization report",
+    )
+    return validated_report.model_dump()

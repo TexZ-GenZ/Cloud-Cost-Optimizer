@@ -1,7 +1,9 @@
 """Project profile extraction."""
 
 from typing import Any
+
 from cloud_cost_optimizer.llm_client import generate_json
+from cloud_cost_optimizer.models import ProjectProfile, validate_model
 
 
 def extract_project_profile(description: str) -> dict[str, Any]:
@@ -46,36 +48,12 @@ def extract_project_profile(description: str) -> dict[str, Any]:
 
     result = generate_json(prompt)
 
-    if not isinstance(result, dict):
-        raise ValueError("Invalid project profile returned by LLM.")
-
-    if result.get("budget_inr_per_month") is None:
+    if isinstance(result, dict) and result.get("budget_inr_per_month") is None:
         raise ValueError("Please provide a monthly project budget.")
 
-    if (
-        isinstance(result["budget_inr_per_month"], bool)
-        or not isinstance(result["budget_inr_per_month"], (int, float))
-        or result["budget_inr_per_month"] <= 0
-    ):
-        raise ValueError("Monthly budget must be a positive number.")
-
-    if not isinstance(result.get("name"), str) or not result["name"].strip():
-        raise ValueError("Invalid project name.")
-
-    if (
-        not isinstance(result.get("description"), str)
-        or not result["description"].strip()
-    ):
-        raise ValueError("Invalid project description.")
-
-    if not isinstance(result.get("tech_stack"), dict) or not all(
-        isinstance(v, str) for v in result["tech_stack"].values()
-    ):
-        raise ValueError("Invalid tech_stack.")
-
-    if not isinstance(result.get("non_functional_requirements"), list) or not all(
-        isinstance(v, str) for v in result["non_functional_requirements"]
-    ):
-        raise ValueError("Invalid non_functional_requirements.")
-
-    return result
+    profile = validate_model(
+        ProjectProfile,
+        result,
+        context="Invalid project profile returned by LLM",
+    )
+    return profile.model_dump()

@@ -2,41 +2,40 @@
     "project_name": "Food Delivery App",
     "month": "2026-01",
     "monthly_budget_inr": 50000,
-    "total_monthly_cost_inr": 69000,
+    "total_monthly_cost_inr": 50200,
     "costs_by_service_inr": {
         "Compute - AWS EC2": 5000,
-        "Database - AWS RDS PostgreSQL": 2000,
+        "Database - AWS RDS PostgreSQL": 2500,
         "Storage - AWS S3": 15000,
-        "Networking - AWS VPC": 1000,
-        "Monitoring - AWS CloudWatch": 2000,
-        "Analytics - AWS Redshift": 5000,
-        "Compute - AWS Lambda": 10000,
+        "Networking - AWS VPC": 2000,
+        "Monitoring - AWS CloudWatch": 1000,
+        "Analytics - AWS Redshift": 1000,
+        "Compute - AWS Lambda": 2000,
         "Database - AWS DynamoDB": 5000,
-        "Storage - AWS EBS": 2000,
-        "Networking - AWS Route 53": 1000,
-        "Monitoring - AWS X-Ray": 2000,
-        "Analytics - AWS QuickSight": 5000,
-        "Compute - AWS EC2 Spot": 2000,
-        "Database - AWS DocumentDB": 2000,
-        "Storage - AWS Glacier": 1000,
-        "Networking - AWS Direct Connect": 2000,
-        "Monitoring - AWS CloudWatch Logs": 2000,
-        "Analytics - AWS Lake Formation": 5000
+        "Storage - AWS EBS": 2500,
+        "Networking - AWS Route 53": 500,
+        "Monitoring - AWS CloudTrail": 200,
+        "Analytics - AWS QuickSight": 500,
+        "Compute - AWS EC2 Spot": 4000,
+        "Database - AWS DocumentDB": 2500,
+        "Storage - AWS Glacier": 5000,
+        "Networking - AWS Direct Connect": 1000,
+        "Monitoring - AWS X-Ray": 500
     },
-    "budget_variance_inr": 19000,
+    "budget_variance_inr": 200,
     "is_over_budget": true,
     "recommendations": [
         {
             "title": "Optimize AWS EC2 Costs",
             "service": "Compute - AWS EC2",
             "current_cost_inr_per_month": 5000,
-            "problem": "High cost of EC2 instances",
+            "problem": "High EC2 instance costs due to inefficient resource utilization",
             "actionable_steps": [
                 "Right-size EC2 instances to match workload requirements",
-                "Use EC2 Spot Instances for non-critical workloads",
-                "Implement Auto Scaling to dynamically adjust instance count"
+                "Implement auto-scaling to adjust instance count based on demand",
+                "Use spot instances for non-critical workloads"
             ],
-            "potential_savings_inr_per_month": 2000,
+            "potential_savings_inr_per_month": 1500,
             "effort": "Medium",
             "risk_level": "Low",
             "cloud_providers": [
@@ -46,29 +45,29 @@
             ]
         },
         {
-            "title": "Migrate to AWS DynamoDB On-Demand",
-            "service": "Database - AWS DynamoDB",
-            "current_cost_inr_per_month": 5000,
-            "problem": "High cost of DynamoDB provisioned capacity",
+            "title": "Migrate to AWS RDS PostgreSQL Reserved Instances",
+            "service": "Database - AWS RDS PostgreSQL",
+            "current_cost_inr_per_month": 2500,
+            "problem": "High RDS PostgreSQL costs due to lack of reserved instances",
             "actionable_steps": [
-                "Migrate to DynamoDB On-Demand capacity mode",
-                "Monitor and adjust read/write capacity units as needed"
+                "Purchase reserved instances for RDS PostgreSQL",
+                "Right-size instance types to match workload requirements"
             ],
             "potential_savings_inr_per_month": 1000,
-            "effort": "Low",
+            "effort": "Medium",
             "risk_level": "Low",
             "cloud_providers": [
                 "AWS"
             ]
         },
         {
-            "title": "Use AWS S3 Infrequent Access",
+            "title": "Optimize AWS S3 Storage Costs",
             "service": "Storage - AWS S3",
             "current_cost_inr_per_month": 15000,
-            "problem": "High cost of S3 standard storage",
+            "problem": "High S3 storage costs due to inefficient storage utilization",
             "actionable_steps": [
-                "Migrate infrequently accessed data to S3 Infrequent Access",
-                "Use S3 Lifecycle policies to transition data to IA storage"
+                "Implement S3 lifecycle policies to automatically transition data to lower-cost storage classes",
+                "Use S3 Infrequent Access (IA) for infrequently accessed data"
             ],
             "potential_savings_inr_per_month": 5000,
             "effort": "Medium",
@@ -80,51 +79,16 @@
             ]
         },
         {
-            "title": "Optimize AWS Lambda Function Costs",
-            "service": "Compute - AWS Lambda",
-            "current_cost_inr_per_month": 10000,
-            "problem": "High cost of Lambda function executions",
-            "actionable_steps": [
-                "Optimize Lambda function code for performance",
-                "Use Lambda@Edge for edge computing workloads",
-                "Implement Lambda function concurrency limits"
-            ],
-            "potential_savings_inr_per_month": 3000,
-            "effort": "Medium",
-            "risk_level": "Low",
-            "cloud_providers": [
-                "AWS",
-                "Azure",
-                "GCP"
-            ]
-        },
-        {
-            "title": "Use AWS CloudWatch Free Tier",
-            "service": "Monitoring - AWS CloudWatch",
-            "current_cost_inr_per_month": 2000,
-            "problem": "High cost of CloudWatch logs and metrics",
-            "actionable_steps": [
-                "Use CloudWatch Free Tier for logs and metrics",
-                "Implement log aggregation and analytics using open-source tools"
-            ],
-            "potential_savings_inr_per_month": 1000,
-            "effort": "Low",
-            "risk_level": "Low",
-            "cloud_providers": [
-                "AWS"
-            ]
-        },
-        {
-            "title": "Migrate to Open-Source Analytics",
-            "service": "Analytics - AWS QuickSight",
+            "title": "Replace AWS DynamoDB with Open-Source Alternatives",
+            "service": "Database - AWS DynamoDB",
             "current_cost_inr_per_month": 5000,
-            "problem": "High cost of QuickSight business intelligence",
+            "problem": "High DynamoDB costs due to inefficient data storage",
             "actionable_steps": [
-                "Migrate to open-source analytics tools like Apache Superset",
-                "Implement data visualization using D3.js or other libraries"
+                "Migrate to open-source alternatives such as Apache Cassandra or Apache HBase",
+                "Implement data partitioning and sharding to improve data storage efficiency"
             ],
-            "potential_savings_inr_per_month": 3000,
-            "effort": "Medium",
+            "potential_savings_inr_per_month": 2500,
+            "effort": "High",
             "risk_level": "Medium",
             "cloud_providers": [
                 "AWS",
@@ -133,16 +97,52 @@
             ]
         },
         {
-            "title": "Optimize AWS EBS Costs",
+            "title": "Optimize AWS EBS Storage Costs",
             "service": "Storage - AWS EBS",
-            "current_cost_inr_per_month": 2000,
-            "problem": "High cost of EBS volumes",
+            "current_cost_inr_per_month": 2500,
+            "problem": "High EBS storage costs due to inefficient storage utilization",
             "actionable_steps": [
-                "Right-size EBS volumes to match workload requirements",
-                "Use EBS Snapshots for data backup and restore"
+                "Implement EBS snapshot policies to automatically delete unnecessary snapshots",
+                "Use EBS volume types with lower costs for non-critical workloads"
+            ],
+            "potential_savings_inr_per_month": 1000,
+            "effort": "Medium",
+            "risk_level": "Low",
+            "cloud_providers": [
+                "AWS",
+                "Azure",
+                "GCP"
+            ]
+        },
+        {
+            "title": "Replace AWS Redshift with Open-Source Alternatives",
+            "service": "Analytics - AWS Redshift",
+            "current_cost_inr_per_month": 1000,
+            "problem": "High Redshift costs due to inefficient data storage",
+            "actionable_steps": [
+                "Migrate to open-source alternatives such as Apache Hive or Apache Impala",
+                "Implement data partitioning and sharding to improve data storage efficiency"
             ],
             "potential_savings_inr_per_month": 500,
-            "effort": "Low",
+            "effort": "High",
+            "risk_level": "Medium",
+            "cloud_providers": [
+                "AWS",
+                "Azure",
+                "GCP"
+            ]
+        },
+        {
+            "title": "Optimize AWS EC2 Spot Instance Costs",
+            "service": "Compute - AWS EC2 Spot",
+            "current_cost_inr_per_month": 4000,
+            "problem": "High EC2 spot instance costs due to inefficient resource utilization",
+            "actionable_steps": [
+                "Implement spot instance interruption handlers to minimize downtime",
+                "Use spot instance fleets to improve resource utilization"
+            ],
+            "potential_savings_inr_per_month": 1500,
+            "effort": "Medium",
             "risk_level": "Low",
             "cloud_providers": [
                 "AWS",

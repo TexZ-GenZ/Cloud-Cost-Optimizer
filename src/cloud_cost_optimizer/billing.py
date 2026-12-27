@@ -1,19 +1,30 @@
 """Synthetic cloud billing generation."""
 
-from typing import Any
 import json
-from datetime import datetime
+from typing import Any
+
 from cloud_cost_optimizer.llm_client import generate_json
+from cloud_cost_optimizer.models import (
+    BillingRecordBatch,
+    ProjectProfile,
+    validate_model,
+)
 
 
 def generate_mock_billing(project_profile: dict[str, Any]) -> list[dict[str, Any]]:
     """Generate budget-aware synthetic billing records for a project profile."""
 
+    profile = validate_model(
+        ProjectProfile,
+        project_profile,
+        context="Invalid project profile supplied for billing generation",
+    )
+
     prompt = f"""
         Generate synthetic cloud billing records for the following project.
 
         Project profile:
-        {json.dumps(project_profile, indent=2)}
+        {json.dumps(profile.model_dump(), indent=2)}
 
         Return a JSON array containing 12-20 billing records.
 
@@ -39,55 +50,9 @@ def generate_mock_billing(project_profile: dict[str, Any]) -> list[dict[str, Any
 
     result = generate_json(prompt)
 
-    if not isinstance(result, list) or not 12 <= len(result) <= 20:
-        raise ValueError("Billing response must contain 12-20 records.")
-
-    required_fields = {
-        "month",
-        "service",
-        "usage_quantity",
-        "unit",
-        "cost_inr",
-        "region",
-        "description",
-    }
-
-    for record in result:
-        if not isinstance(record, dict) or not required_fields.issubset(record):
-            raise ValueError("Invalid billing record: Missing required fields.")
-
-        for field in ["month", "service", "unit", "region", "description"]:
-            if not isinstance(record[field], str) or not record[field].strip():
-                raise ValueError(f"Invalid billing field: {field}")
-
-        for field in ["usage_quantity", "cost_inr"]:
-            value = record[field]
-            if (
-                isinstance(value, bool)
-                or not isinstance(value, (int, float))
-                or value < 0
-            ):
-                raise ValueError(
-                    f"Invalid billing field: {field} must be a non-negative number."
-                )
-
-    # Ensure all records belong to the same billing month
-    months = {record["month"] for record in result}
-
-    if len(months) != 1:
-        raise ValueError("All billing records must belong to the same month.")
-
-    try:
-        datetime.strptime(record["month"], "%Y-%m")
-    except ValueError:
-        raise ValueError("Invalid month format. Expected YYYY-MM.")
-
-    categories = ["compute", "database", "storage", "networking", "monitoring"]
-
-    services = " ".join(record["service"].lower() for record in result)
-
-    for category in categories:
-        if category not in services:
-            raise ValueError(f"Missing billing category: {category}")
-
-    return result
+    billing_batch = validate_model(
+        BillingRecordBatch,
+        result,
+        context="Invalid billing response returned by LLM",
+    )
+    return [record.model_dump() for record in billing_batch.root]
