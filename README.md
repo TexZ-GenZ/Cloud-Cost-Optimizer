@@ -48,7 +48,6 @@ Pydantic models before the pipeline uses or saves them.
 - `src/cloud_cost_optimizer/` — CLI, configuration, LLM client, pipeline modules
 - `data/` — project description and input data
 - `outputs/` — generated profile, billing, and report files
-- `tests/` — automated tests
 
 ## Tools Used
 
