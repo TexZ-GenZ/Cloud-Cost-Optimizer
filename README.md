@@ -1,6 +1,6 @@
 # Cloud Cost Optimizer
 
-A Python CLI that will use an LLM to extract a project profile, generate synthetic
+A Python CLI that uses an LLM to extract a project profile, generate synthetic
 cloud billing data, and create cost optimization recommendations.
 
 ## Requirements
@@ -42,6 +42,32 @@ your Hugging Face account and provider.
 
 LLM-generated profiles, billing records, and reports are validated with
 Pydantic models before the pipeline uses or saves them.
+
+## Example
+
+Input (choose option 1 and enter it on one line):
+
+```text
+We are building a food delivery app for 10,000 users per month. Budget: ₹50,000 per month. Tech stack: Node.js backend, PostgreSQL database, object storage for images, monitoring, and basic analytics. Non-functional requirements: scalability, cost efficiency, uptime monitoring.
+```
+
+Output of option 2 (from the sample run; LLM results vary between runs):
+
+```text
+Cost analysis completed.
+Project: Food Delivery App
+Total monthly cost: INR 50,200.00
+Monthly budget: INR 50,000.00
+Budget status: over budget
+Report saved to outputs/cost_optimization_report.json.
+```
+
+Sample files:
+
+- [`data/project_description.txt`](data/project_description.txt)
+- [`outputs/project_profile.json`](outputs/project_profile.json)
+- [`outputs/mock_billing.json`](outputs/mock_billing.json)
+- [`outputs/cost_optimization_report.json`](outputs/cost_optimization_report.json)
 
 ## Project layout
 
